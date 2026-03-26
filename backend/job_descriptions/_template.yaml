@@ -1,0 +1,26 @@
+# 行情数据拉取任务
+# 这是一个模板文件，请根据实际 Job 的 UUID 命名文件
+
+name: "行情数据拉取"
+project: "MarketData"
+schedule: "每日 09:00, 15:30"
+purpose: "从交易所网关拉取 Level2 行情快照数据并落库"
+
+expected_behavior:
+  - "正常情况下日志会打印 'Records inserted: N' 且 N > 0"
+  - "行情盘前无数据时 N=0 是正常的（非交易时段）"
+  - "正常执行耗时在 30 秒以内"
+
+known_issues:
+  - pattern: "Connection timeout"
+    severity: "transient"
+    action: "网络抖动，可自动重试，间隔 60 秒"
+  - pattern: "Authentication failed"
+    severity: "critical"
+    action: "API Key 失效，需要人工更换"
+  - pattern: "Rate limit exceeded"
+    severity: "transient"
+    action: "触发限流，等待 5 分钟后自动重试"
+  - pattern: "No data available"
+    severity: "info"
+    action: "非交易时段正常现象，无需处理"
