@@ -76,11 +76,10 @@ async def grep_log(exec_id: int, pattern: str, context_lines: int = 3) -> str:
     Returns:
         匹配到的日志片段（含行号和上下文），如果没有匹配返回提示。
     """
-    from services.rundeck_client import RundeckClient
+    from services.rundeck_client import rundeck_client
 
-    client = RundeckClient()
     try:
-        log_text = await client.get_execution_log(exec_id)
+        log_text = await rundeck_client.get_execution_output_text(exec_id)
     except Exception as e:
         return f"获取日志失败: {str(e)}"
 
@@ -128,11 +127,10 @@ async def get_log_tail(exec_id: int, lines: int = 50) -> str:
     Returns:
         日志最后 N 行的内容。
     """
-    from services.rundeck_client import RundeckClient
+    from services.rundeck_client import rundeck_client
 
-    client = RundeckClient()
     try:
-        log_text = await client.get_execution_log(exec_id)
+        log_text = await rundeck_client.get_execution_output_text(exec_id)
     except Exception as e:
         return f"获取日志失败: {str(e)}"
 
@@ -163,7 +161,7 @@ async def get_execution_history(job_id: str, days: int = 7) -> str:
     from models.execution import Execution
     from sqlalchemy import select
 
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = datetime.now() - timedelta(days=days)
 
     async with async_session() as session:
         result = await session.execute(
@@ -205,11 +203,10 @@ async def get_log_stats(exec_id: int) -> str:
     Returns:
         日志统计：总行数、含 ERROR 行数、含 WARN 行数、含 Exception/Traceback 行数。
     """
-    from services.rundeck_client import RundeckClient
+    from services.rundeck_client import rundeck_client
 
-    client = RundeckClient()
     try:
-        log_text = await client.get_execution_log(exec_id)
+        log_text = await rundeck_client.get_execution_output_text(exec_id)
     except Exception as e:
         return f"获取日志失败: {str(e)}"
 

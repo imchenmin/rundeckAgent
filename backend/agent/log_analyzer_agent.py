@@ -26,15 +26,35 @@ logger = logging.getLogger(__name__)
 
 def _build_model():
     """根据配置构建 LLM 模型实例。"""
-    provider = getattr(settings, "LLM_PROVIDER", "openai").lower()
-    model_id = getattr(settings, "LLM_MODEL", "gpt-4o")
+    provider = settings.llm_provider.lower()
+    model_id = settings.llm_model
 
     if provider == "openai":
-        return OpenAIChat(id=model_id)
+        return OpenAIChat(
+            id=model_id,
+            api_key=settings.openai_api_key,
+            base_url=settings.llm_base_url,
+            role_map={
+                "system": "system",
+                "user": "user",
+                "assistant": "assistant",
+                "tool": "tool",
+            }
+        )
     else:
         # 默认 fallback 到 OpenAI
         logger.warning(f"Unknown LLM provider '{provider}', falling back to OpenAI")
-        return OpenAIChat(id=model_id)
+        return OpenAIChat(
+            id=model_id,
+            api_key=settings.openai_api_key,
+            base_url=settings.llm_base_url,
+            role_map={
+                "system": "system",
+                "user": "user",
+                "assistant": "assistant",
+                "tool": "tool",
+            }
+        )
 
 
 def create_log_analyzer_agent() -> Agent:
@@ -53,7 +73,6 @@ def create_log_analyzer_agent() -> Agent:
             get_log_stats,
         ],
         markdown=False,  # 我们需要纯 JSON 输出
-        show_tool_calls=True,
     )
 
     logger.info(f"Log Analyzer Agent created with model: {model}")
@@ -106,7 +125,7 @@ async def analyze_execution(
             logger.info(f"Agent analysis complete: status={report.get('status')}")
             return report
         else:
-            logger.warning(f"Agent returned non-JSON response: {content[:200]}")
+            logger.warning(f"Agent returned non-JSON response. Raw content: {content}")
             return {
                 "status": status if status in ("succeeded", "failed") else "alert",
                 "confidence": 0.5,
