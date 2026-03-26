@@ -55,7 +55,7 @@ async def list_executions(
     db: AsyncSession = Depends(get_db),
 ):
     """List execution records with optional filters."""
-    since = datetime.utcnow() - timedelta(days=days)
+    since = datetime.now() - timedelta(days=days)
     conditions = [Execution.created_at >= since]
 
     if project:
@@ -86,7 +86,7 @@ async def get_dashboard_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """Get dashboard summary stats for today."""
-    today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
     total = await db.scalar(
         select(func.count(Execution.id)).where(Execution.created_at >= today_start)
@@ -102,7 +102,16 @@ async def get_dashboard_stats(
         select(func.count(Execution.id)).where(
             and_(
                 Execution.created_at >= today_start,
-                Execution.status.in_(["failed", "alert"]),
+                Execution.status == "failed",
+            )
+        )
+    ) or 0
+
+    alerts = await db.scalar(
+        select(func.count(Execution.id)).where(
+            and_(
+                Execution.created_at >= today_start,
+                Execution.status == "alert",
             )
         )
     ) or 0
@@ -111,7 +120,7 @@ async def get_dashboard_stats(
         total_today=total,
         succeeded_today=succeeded,
         failed_today=failed,
-        alert_count=failed,
+        alert_count=alerts,
     )
 
 

@@ -25,7 +25,7 @@ class Execution(Base):
     log_summary = Column(Text, nullable=True)
     alert_reason = Column(Text, nullable=True)
     operator = Column(String(128), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
 
     __table_args__ = (
         Index("ix_executions_project_status", "project", "status"),
@@ -44,5 +44,5 @@ class Fingerprint(Base):
     pattern_type = Column(String(16), nullable=False)  # normal / abnormal
     pattern = Column(Text, nullable=False)  # regex or keyword pattern
     description = Column(Text, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.now)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)

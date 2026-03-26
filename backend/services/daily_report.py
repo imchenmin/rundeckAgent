@@ -19,7 +19,7 @@ class DailyReportService:
 
     async def generate_and_send(self, db: AsyncSession):
         """Generate today's report and send via email / WeChat."""
-        today = datetime.utcnow().date()
+        today = datetime.now().date()
         yesterday = today - timedelta(days=1)
 
         today_stats = await self._get_day_stats(db, today)

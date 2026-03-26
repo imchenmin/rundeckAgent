@@ -1,12 +1,20 @@
 """RunDeck Agent – FastAPI application entry point."""
 
 import logging
+import os
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
+
+# ─── Configure Timezone ───────────────────────────────────────────
+os.environ["TZ"] = settings.timezone
+if hasattr(time, "tzset"):
+    time.tzset()
+
 from db.database import init_db
 from api.webhook import router as webhook_router
 from api.executions import router as executions_router
