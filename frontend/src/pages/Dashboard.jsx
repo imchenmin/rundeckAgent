@@ -113,25 +113,25 @@ export default function Dashboard() {
       {/* ─── Stats Cards ─────────────────────────────────────────── */}
       <Row gutter={16} style={{ marginBottom: 24 }}>
         <Col span={6}>
-          <div className="stat-card">
+          <div className="stat-card" onClick={() => setFilter(prev => ({ ...prev, status: null }))}>
             <div className="stat-value" style={{ color: '#a5b4fc' }}>{stats.total_today}</div>
             <div className="stat-label">今日执行</div>
           </div>
         </Col>
         <Col span={6}>
-          <div className="stat-card">
+          <div className="stat-card" onClick={() => setFilter(prev => ({ ...prev, status: 'succeeded' }))}>
             <div className="stat-value" style={{ color: '#22c55e' }}>{stats.succeeded_today}</div>
             <div className="stat-label">成功</div>
           </div>
         </Col>
         <Col span={6}>
-          <div className="stat-card">
+          <div className="stat-card" onClick={() => setFilter(prev => ({ ...prev, status: 'failed' }))}>
             <div className="stat-value" style={{ color: '#ef4444' }}>{stats.failed_today}</div>
-            <div className="stat-label">异常</div>
+            <div className="stat-label">失败</div>
           </div>
         </Col>
         <Col span={6}>
-          <div className="stat-card">
+          <div className="stat-card" onClick={() => setFilter(prev => ({ ...prev, status: 'alert' }))}>
             <Badge count={stats.alert_count} overflowCount={99} className={stats.alert_count > 0 ? 'alert-badge-glow' : ''}>
               <div className="stat-value" style={{ color: '#f59e0b' }}>{stats.alert_count}</div>
             </Badge>
